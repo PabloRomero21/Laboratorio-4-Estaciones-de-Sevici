@@ -13,8 +13,17 @@ def selecciona_color(estacion:EstacionSevici) -> str:
     Devuelve:
     str: "green", "orange", "red" o "gray"
     """
-    # TODO: Ejercicio 1
-    return "green"
+    if estacion.capacidad == 0:
+        return "gray"
+    disponibilidad = estacion.bicicletas_disponibles/estacion.capacidad
+    if disponibilidad >= (2/3):
+        return "green"
+    elif disponibilidad >= (1/3):
+        return "orange"
+    elif disponibilidad <= (1/3) and disponibilidad > 0:
+        return "red"
+    elif disponibilidad == 0 or estacion[4] == 0:
+        return "gray"
 
 def calcula_estadisticas(estaciones: list[EstacionSevici]) -> tuple[int, int, float, int]:
     """
@@ -24,8 +33,17 @@ def calcula_estadisticas(estaciones: list[EstacionSevici]) -> tuple[int, int, fl
     Devuelve:
     tupla con (total de bicicletas libres, total de capacidad, porcentaje de ocupación, total de estaciones)
     """
-    # TODO: Ejercicio 2
-    return (0, 0, 0.0, 0)
+    bicis_libres= 0
+    capacidad_total = 0
+    total_estaciones = 0
+
+    for i in estaciones:
+        bicis_libres += i.bicicletas_disponibles
+        capacidad_total += i.capacidad
+        total_estaciones += 1
+    
+    porcentaje_ocupacion =abs((bicis_libres/capacidad_total - 1) * 100)       
+    return (bicis_libres, capacidad_total, porcentaje_ocupacion, total_estaciones)
 
 def busca_estaciones_direccion(estaciones: list[EstacionSevici], direccion_parcial: str) -> list[EstacionSevici]:
     """
@@ -38,8 +56,12 @@ def busca_estaciones_direccion(estaciones: list[EstacionSevici], direccion_parci
     Devuelve:
     lista de EstacionSevici que cumplen el criterio
     """
-    # TODO: Ejercicio 3
-    return []
+    estaciones_disponibles = []
+    for i in estaciones:
+        if direccion_parcial.lower() in i.direccion.lower():
+            estaciones_disponibles.append(i)
+    return estaciones_disponibles
+
 
 def busca_estaciones_con_disponibilidad(estaciones:list[EstacionSevici], min_disponibilidad: float = 0.5) -> list[EstacionSevici]:
     """
@@ -53,8 +75,18 @@ def busca_estaciones_con_disponibilidad(estaciones:list[EstacionSevici], min_dis
     Devuelve:
     lista de EstacionSevici
     """
-    # TODO: Ejercicio 4
-    return estaciones
+    estaciones_con_disponibilidad = []
+    for i in estaciones:
+        if i.capacidad == 0:
+            disponibilidad = -1
+        else:
+            disponibilidad = i.bicicletas_disponibles/i.capacidad
+
+        if disponibilidad >= min_disponibilidad:
+            estaciones_con_disponibilidad.append(i)
+            
+
+    return estaciones_con_disponibilidad
 
 def calcula_distancia(p1: tuple[float, float], p2: tuple[float, float]) -> float:
     """
@@ -67,8 +99,11 @@ def calcula_distancia(p1: tuple[float, float], p2: tuple[float, float]) -> float
     Devuelve:
     float: distancia euclídea entre los dos puntos
     """
-    # TODO: Ejercicio 5
-    pass
+    x1= p1[0]
+    x2= p2[0]
+    y1= p1[1]
+    y2= p2[1]
+    return (((x2-x1)**2)+((y2-y1)**2))**(1/2)
 
 def busca_estacion_mas_cercana(estaciones:list[EstacionSevici], punto:tuple[float, float]) -> EstacionSevici | None:
     """
@@ -81,8 +116,15 @@ def busca_estacion_mas_cercana(estaciones:list[EstacionSevici], punto:tuple[floa
     Devuelve:
     EstacionSevici más cercana con al menos una bicicleta disponible, o None si no hay ninguna.
     """ 
-    # TODO: Ejercicio 5
-    return None
+    distancia_mas_corta = 10**77
+    estacion_primera = True
+    for i in estaciones:
+        coordenadas_estacion = [i.latitud,i.longitud]
+        if (calcula_distancia(coordenadas_estacion,punto) < distancia_mas_corta or estacion_primera) and i.bicicletas_disponibles >= 1:
+            distancia_mas_corta = calcula_distancia(coordenadas_estacion,punto)
+            estacion_mas_cercana = i
+            estacion_primera = False
+    return estacion_mas_cercana
 
 def calcula_ruta(estaciones:list[EstacionSevici], origen:tuple[float, float], destino:tuple[float, float]) -> tuple[EstacionSevici | None, EstacionSevici | None]   :
     """
@@ -96,6 +138,7 @@ def calcula_ruta(estaciones:list[EstacionSevici], origen:tuple[float, float], de
     Devuelve:
     tupla con (estacion_origen, estacion_destino)
     """
-    # TODO: Ejercicio 5
-    pass
-
+    estacion_origen = busca_estacion_mas_cercana(estaciones,origen)
+    estaciones.remove(estacion_origen)
+    estacion_destino = busca_estacion_mas_cercana(estaciones,destino)
+    return (estacion_origen, estacion_destino)
